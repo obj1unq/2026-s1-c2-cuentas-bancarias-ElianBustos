@@ -1,0 +1,227 @@
+import estrategias.*
+import casa.*
+import cuentas.*
+
+describe "cuentas de la casa" {
+test "cuentaCorriente" {
+        casa.cambioDeCuenta(cuentaCorriente)
+        casa.depositar(300)
+        //--------------------------------------
+        casa.gastar(200)
+        assert.equals(100, cuentaCorriente.saldo())
+        assert.equals(200, casa.gasto())
+        //--------------------------------------
+        casa.gastar(400)
+        assert.equals(-300, cuentaCorriente.saldo())
+        assert.equals(600, casa.gasto())
+        //-------------------------------------
+        casa.cambioDeMes()
+        assert.equals(0, casa.gasto())
+    }
+
+test "cuentaConGastos" {
+
+    casa.cambioDeCuenta(cuentaConGastos)
+        assert.equals(cuentaConGastos, casa.cuenta())
+    cuentaConGastos.agregarOperacion(20)
+        assert.equals(20, cuentaConGastos.operacion())
+    casa.depositar(1000)
+        assert.equals(980, cuentaConGastos.saldo())
+    casa.gastar(580)
+        assert.equals(400,cuentaConGastos.saldo())
+    casa.gastar(500)
+        assert.equals(-100, cuentaConGastos.saldo())
+    casa.depositar(150)
+        assert.equals(30, cuentaConGastos.saldo())
+}
+
+test "Cuenta con gastos: caso excepcional"{
+    casa.cambioDeCuenta(cuentaConGastos)
+        assert.equals(cuentaConGastos, casa.cuenta())
+    cuentaConGastos.agregarOperacion(20)
+        assert.equals(20, cuentaConGastos.operacion())
+        assert.throwsException({casa.depositar(10)})
+        assert.equals(0, cuentaConGastos.saldo())
+
+}
+
+
+
+test "cuenta combinada"{
+    //--------------------------------------------
+        casa.cambioDeCuenta(cuentaCombinada)
+        assert.equals(cuentaCombinada, casa.cuenta())
+    //----------------------------------------------
+    cuentaCombinada.cambioDeCuentaPrimaria(cuentaConGastos)
+        assert.equals(cuentaConGastos, cuentaCombinada.primeraCuenta())
+    cuentaConGastos.agregarOperacion(20)
+        assert.equals(20,cuentaConGastos.operacion())
+        assert.equals(0,cuentaConGastos.saldo())
+
+
+    //----------------------------------------------------------------------
+    cuentaConGastos.agregarOperacion(20)
+        assert.equals(cuentaCorriente, cuentaCombinada.segundaCuenta())
+    cuentaCorriente.depositar(300)
+        assert.equals(300, cuentaCorriente.saldo())
+
+
+    //---------------------------------------------------------. 
+    cuentaCombinada.depositar(100)
+        assert.equals(80, cuentaConGastos.saldo())
+
+    //------------------------------------------------
+        assert.equals(380, cuentaCombinada.saldo())
+        assert.equals(80, cuentaConGastos.saldo())
+
+    //----------------------------------------------
+
+
+    casa.gastar(280)
+        assert.equals(280, casa.gasto())  
+        assert.equals(100, cuentaCombinada.saldo())  
+        assert.equals(0, cuentaConGastos.saldo())
+        assert.equals(100, cuentaCorriente.saldo())
+
+
+    //-----------------------------------------
+
+        assert.throwsException({casa.depositar(10)})
+        assert.equals(100, cuentaCombinada.saldo())
+
+    //---------------------------------------
+        assert.throwsException({casa.gastar(1000)})
+        assert.equals(100, cuentaCombinada.saldo())
+        assert.equals(280, casa.gasto())
+
+}
+
+
+}
+
+    describe "## Ejercicio 3: Reparaciones y consumo
+" {
+        test "intentar comprar 80% de viveres de calidad 2. No se debería poder" { 
+            casa.cambiarViveres(30)
+            casa.cambiarReparaciones(0)
+            casa.cambioDeCuenta(cuentaCorriente)
+            cuentaCorriente.depositar(2000)
+            casa.romper(1000)
+            //----------------------------------
+            assert.throwsException({casa.comprarViveres(80,2)}) //compra y no puede
+            //---------------------------------------
+            assert.equals(30, casa.viveres())
+            assert.equals(2000, cuentaCorriente.saldo())
+            assert.equals(0, casa.gasto())
+        }
+
+        test "comprar 20% de víveres de calidad 2"{
+            casa.cambiarViveres(30)
+            casa.cambiarReparaciones(0)
+            casa.cambioDeCuenta(cuentaCorriente)
+            cuentaCorriente.depositar(2000)
+            casa.romper(1000)
+            //-------------------------------------
+            casa.comprarViveres(20,2) // compra y puede
+            //-------------------------------------
+            assert.that(casa.suficientesViveres())
+            assert.equals(50, casa.viveres())
+            assert.notThat(casa.casaEnOrden())
+            assert.equals(1960, cuentaCorriente.saldo())
+            assert.equals(40, casa.gasto())
+        }
+
+        test "realizar las reparaciones "{
+            casa.cambiarViveres(30)
+            casa.cambiarReparaciones(0)
+            casa.cambioDeCuenta(cuentaCorriente)
+            cuentaCorriente.depositar(2000)
+            casa.romper(1000)
+            casa.comprarViveres(20,2)
+            //---------------------------
+            casa.reparar()
+            //---------------------------
+            assert.notThat(casa.hayQueReparar())
+            assert.that(casa.casaEnOrden())
+            assert.equals(960, cuentaCorriente.saldo())
+            assert.equals(1040, casa.gasto())
+
+
+        }
+    }
+//-----------------------------------------------------------
+describe "Estrategia Minimo Indispensable" {
+    test "cambiar de mes pero no hay suficiente saldo para los viveres por lo que no se puede realizar" {
+        casa.cambiarViveres(30)
+        casa.cambiarReparaciones(100)
+        casa.cambioDeCuenta(cuentaCombinada)
+        cuentaCombinada.cambioDeCuentaPrimaria(cuentaConGastos)
+        cuentaConGastos.agregarOperacion(20)
+        assert.equals(0, cuentaConGastos.saldo())
+        cuentaCombinada.cambioDeCuentaSecundaria(cuentaCorriente)        
+        assert.equals(0, cuentaCorriente.saldo())
+        //---------------------------------------
+        casa.cambiarEstrategia(minimo)
+        minimo.calidad(3)
+        //-----------------------------------------
+        casa.cambioDeMes()
+        //----------------------------------------
+        assert.equals(30,casa.viveres())
+        assert.equals(100, casa.reparaciones())
+        assert.equals(0, casa.gasto())
+    }
+
+    test "depositar 100 pesos en la cuenta combinada, y se aplica el cambio de mes" {
+        casa.cambiarViveres(30)
+        casa.cambiarReparaciones(100)
+        casa.cambioDeCuenta(cuentaCombinada)
+        cuentaCombinada.cambioDeCuentaPrimaria(cuentaConGastos)
+        cuentaConGastos.agregarOperacion(20)
+        cuentaCombinada.cambioDeCuentaSecundaria(cuentaCorriente)        
+        casa.cambiarEstrategia(minimo)
+        minimo.calidad(3)
+        //-----------------------------------------
+        cuentaCombinada.depositar(100)
+        casa.cambioDeMes()
+        //--------------------------------------
+        assert.equals(40,casa.viveres())
+        assert.equals(100,casa.reparaciones())
+        assert.equals(0, casa.gasto())
+        assert.equals(50, cuentaCombinada.saldo())
+    }
+}
+
+describe "Estrategia Full" {
+    test "cambios de mes y estrategisas" {
+        casa.cambiarViveres(30)
+        casa.romper(100)
+        casa.cambioDeCuenta(cuentaCorriente)
+        assert.equals(0,cuentaCorriente.saldo())
+        casa.cambiarEstrategia(full)
+        //---------------------------------------
+        casa.cambioDeMes()
+        //----------------------------------------
+        assert.equals(40, casa.viveres())
+        assert.equals(-50,cuentaCorriente.saldo())
+        assert.equals(100, casa.reparaciones())
+        //-----------------------------------------
+        cuentaCorriente.depositar(450)
+        assert.equals(400,cuentaCorriente.saldo())
+        //-----------------------------------------
+        casa.cambioDeMes()//
+        //-----------------------------------------
+        assert.equals(40, casa.viveres())
+        assert.equals(300, cuentaCorriente.saldo())
+        assert.equals(0, casa.reparaciones())
+        //------------------------------
+        casa.cambioDeMes()
+        //----------------------------------------
+        assert.equals(100, casa.viveres())
+        assert.equals(0, cuentaCorriente.saldo())
+        //---------------------------------------
+        casa.cambioDeMes()
+        //---------------------------------------
+        assert.equals(100, casa.viveres())
+        assert.equals(0, cuentaCorriente.saldo())
+    }
+}

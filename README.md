@@ -30,9 +30,9 @@ Las distintas cuentas que pueden utilizar en la casa son:
 ### Requerimientos
 - Para cada cuenta, poder depositar, extraer y conocer el saldo.  
 - Configurar una cuenta para utilizar en los gastos de la casa.  
-- Realizar un gasto en la casa, indicando el monto.  
+- Realizar un gasto en la casa, indicando el monto. 
 - Saber el monto total gastado en la casa durante el mes actual.  
-- Indicar que cambió el mes.  
+- Indicar que cambió el mes.  //aca
 
 ### Casos de prueba
 
@@ -49,7 +49,7 @@ Las distintas cuentas que pueden utilizar en la casa son:
 - Si luego se extrae 500, el saldo es -100.  
 - Si luego se deposita 150, el saldo es 30.  
 
-#### Cuenta con gastos: caso excepcional
+#### Cuenta con gastos: caso excepcional //aca
 - Para una cuenta vacía con 20 pesos de costo por operación, no se puede depositar 10 pesos. El saldo queda en 0.  
 
 
